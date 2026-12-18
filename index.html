@@ -1,10 +1,50 @@
-<!doctype html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pet web · UI mocks</title>
-<link href="https://fonts.googleapis.com/css2?family=Mitr:wght@500;600&family=IBM+Plex+Sans+Thai+Looped:wght@400;500&display=swap" rel="stylesheet">
-<style>body{margin:0;min-height:100vh;background:#eef3e6;font-family:"IBM Plex Sans Thai Looped",sans-serif;color:#1b2a22;display:grid;place-items:center;padding:32px}
-main{max-width:560px;width:100%}h1{font-family:Mitr;font-size:40px;margin:0 0 4px}p{margin:0 0 28px;color:#4b5b51}
-a.card{display:flex;justify-content:space-between;align-items:center;gap:16px;background:#ffc93c;border:2.5px solid #1b2a22;border-radius:22px;padding:20px 24px;text-decoration:none;color:inherit;box-shadow:5px 5px 0 #1b2a22;transition:transform .15s,box-shadow .15s;margin-bottom:16px}
-a.card:hover{transform:translate(-2px,-2px);box-shadow:7px 7px 0 #1b2a22}.t{font-family:Mitr;font-size:20px}.d{font-size:14px;color:#4b5b51}.v{font-family:Mitr;background:#1f7a52;color:#fff;border-radius:99px;padding:4px 14px}</style></head>
-<body><main><h1>Pet web · UI mocks</h1><p>รวม mock หน้าตาใหม่ของเว็บ Pet ทุกเวอร์ชัน</p>
-<a class="card" href="./full-app/v2/"><div><div class="t">เต้าหู้ · แอปเต็ม โฉมพาสเทล (layout ใหม่)</div><div class="d">15 ธ.ค. 2026</div></div><span class="v">v2</span></a>
-<a class="card" href="./full-app/v1/"><div><div class="t">เต้าหู้ · แอปเต็ม (ทุกฟีเจอร์)</div><div class="d">15 ธ.ค. 2026</div></div><span class="v">v1</span></a>
+<!doctype html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PetCare · UI Mocks</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Thai:wght@600&family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#FAF8F5;--surface:#FFFFFF;--ink:#1C1917;--muted:#57534E;--border:#E6E0D6;--gold:#9A7228}
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;background:var(--bg);font-family:"IBM Plex Sans Thai",sans-serif;color:var(--ink);display:grid;place-items:center;padding:32px 20px}
+  main{max-width:600px;width:100%}
+  h1{font-family:"Noto Serif Thai",serif;font-size:34px;font-weight:600;margin:0 0 6px;letter-spacing:-0.01em}
+  p.lead{margin:0 0 28px;color:var(--muted);font-size:15px}
+  .group{margin-bottom:24px}
+  .group-label{font-size:12px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:var(--muted);margin:0 0 10px 4px}
+  a.card{display:flex;justify-content:space-between;align-items:center;gap:16px;background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:18px 22px;text-decoration:none;color:inherit;box-shadow:0 1px 2px rgba(28,25,23,.04);transition:transform .18s cubic-bezier(.22,1,.36,1),border-color .18s,box-shadow .18s;margin-bottom:12px}
+  a.card:hover{transform:translateY(-2px);border-color:#D3C9BA;box-shadow:0 8px 24px rgba(28,25,23,.06)}
+  a.card.featured{border-color:#D8C39E;background:linear-gradient(180deg,#FFFFFF 0%,#FCF9F3 100%)}
+  .t{font-weight:600;font-size:16.5px;margin-bottom:3px}
+  .d{font-size:13.5px;color:var(--muted);line-height:1.45}
+  .v{flex-shrink:0;font-size:12.5px;font-weight:600;background:#1C1917;color:#FAF8F5;border-radius:99px;padding:5px 13px;font-variant-numeric:tabular-nums}
+  .v.partner{background:var(--gold);color:#FFF}
+</style></head>
+<body><main>
+  <h1>PetCare · UI Mocks</h1>
+  <p class="lead">รวม interactive mock หน้าตาใหม่ของเว็บ PetCare (ฝั่ง Partner และฝั่ง User) ทุกเวอร์ชัน</p>
+  <div class="group">
+    <div class="group-label">Partner Web</div>
+    <a class="card featured" href="./partner/v1/">
+      <div>
+        <div class="t">Partner Web · v1 — Warm Ivory &amp; Charcoal</div>
+        <div class="d">โฉมใหม่เรียบหรูโมเดิร์น ครบ 12 โซนจริง พร้อม Lazy Load, Filter และ Motion ลื่นตา (สร้างด้วย GPT-6.3 Astra) · 18 ธ.ค. 2026</div>
+      </div>
+      <span class="v partner">Partner v1</span>
+    </a>
+  </div>
+  <div class="group">
+    <div class="group-label">User Web</div>
+    <a class="card" href="./full-app/v2/">
+      <div>
+        <div class="t">User Web · v2 — เต้าหู้ โฉมพาสเทล (layout ใหม่)</div>
+        <div class="d">แอปเต็มทุกฟีเจอร์ โทนพาสเทลพร้อม countdown calendar · 15 ธ.ค. 2026</div>
+      </div>
+      <span class="v">User v2</span>
+    </a>
+    <a class="card" href="./full-app/v1/">
+      <div>
+        <div class="t">User Web · v1 — เต้าหู้ แอปเต็ม (ทุกฟีเจอร์)</div>
+        <div class="d">เวอร์ชันแรกสไตล์สติกเกอร์ · 15 ธ.ค. 2026</div>
+      </div>
+      <span class="v">User v1</span>
+    </a>
+  </div>
 </main></body></html>
