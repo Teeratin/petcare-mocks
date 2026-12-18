@@ -1,0 +1,607 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Partner Bookings Redesign — พรีวิว 4 แบบ</title>
+<meta name="description" content="เปิดดูสี่แบบของหน้าข้อมูลการจองสำหรับพาร์ทเนอร์ เปรียบเทียบ Grok กับ GPT Astra ทั้งเลย์เอาต์ 3 โซนบนลงล่างและ 2 คอลัมน์">
+<meta name="theme-color" content="#eef3f0">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230e7c6b'/%3E%3Crect x='7' y='8' width='18' height='4' rx='2' fill='%23fff'/%3E%3Crect x='7' y='14' width='18' height='4' rx='2' fill='%23d7efe8'/%3E%3Crect x='7' y='20' width='18' height='4' rx='2' fill='%23b7ddd4'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@500;600&family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #eef3f0;
+    --ink: #14241f;
+    --body: #243530;
+    --secondary: #3e514b;
+    --line: #d3dfd9;
+    --card: #ffffff;
+    --teal: #0e7c6b;
+    --teal-deep: #0a5c50;
+    --wait: #f8efe4;
+    --wait-ink: #7a3e0c;
+    --today: #e5f3ee;
+    --past: #e7eeeb;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background:
+      linear-gradient(180deg, #e4f2ec 0, var(--paper) 240px);
+    color: var(--ink);
+    font-family: "IBM Plex Sans Thai", "Noto Sans Thai", "Leelawadee UI", Tahoma, sans-serif;
+    font-size: 16px;
+    line-height: 1.55;
+  }
+
+  a { color: inherit; }
+
+  a:focus-visible {
+    outline: 2px solid var(--teal);
+    outline-offset: 3px;
+  }
+
+  .skip {
+    position: absolute;
+    left: 12px;
+    top: -48px;
+    background: var(--ink);
+    color: white;
+    padding: 8px 12px;
+    border-radius: 8px;
+    z-index: 2;
+  }
+
+  .skip:focus { top: 12px; }
+
+  .wrap {
+    width: min(1040px, calc(100% - 32px));
+    margin: 0 auto;
+    padding: 28px 0 72px;
+  }
+
+  .eyebrow {
+    margin: 0 0 8px;
+    color: var(--teal-deep);
+    font-weight: 600;
+    font-size: 14px;
+  }
+
+  h1 {
+    margin: 0;
+    max-width: 16em;
+    font-family: Anuphan, "IBM Plex Sans Thai", sans-serif;
+    font-size: clamp(1.75rem, 3.2vw, 2.5rem);
+    font-weight: 600;
+    line-height: 1.35;
+    text-wrap: balance;
+  }
+
+  .lede {
+    margin: 14px 0 0;
+    max-width: 38rem;
+    color: var(--body);
+  }
+
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    width: fit-content;
+    max-width: 100%;
+    margin: 22px 0 0;
+    padding: 8px 14px;
+    list-style: none;
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    color: var(--body);
+    font-size: 14px;
+    font-weight: 500;
+  }
+
+  .legend li {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .swatch {
+    width: 14px;
+    height: 14px;
+    border-radius: 4px;
+  }
+
+  .swatch.wait { background: #e8c49a; }
+  .swatch.today { background: #7dcebb; }
+  .swatch.past { background: #c5d1cb; }
+
+  .group-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 36px 0 14px;
+    padding-top: 18px;
+    border-top: 1px solid var(--line);
+  }
+
+  h2 {
+    margin: 0;
+    font-family: Anuphan, "IBM Plex Sans Thai", sans-serif;
+    font-size: 1.4rem;
+    font-weight: 600;
+  }
+
+  .group-head p {
+    margin: 0;
+    color: var(--secondary);
+    font-size: 14px;
+  }
+
+  .cards {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .card {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 14px;
+    box-shadow: 0 1px 0 rgba(20, 36, 31, 0.03);
+    transition: border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+  }
+
+  .card:hover {
+    border-color: #9ec9be;
+    box-shadow: 0 12px 28px rgba(14, 40, 34, 0.08);
+    transform: translateY(-2px);
+  }
+
+  .open {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    flex: 1;
+    min-width: 0;
+    border-radius: 12px;
+    text-decoration: none;
+  }
+
+  .sheet {
+    display: grid;
+    grid-template-columns: 36px minmax(0, 1fr);
+    height: 132px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    overflow: hidden;
+    background: #f7faf8;
+  }
+
+  .side {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 7px;
+    padding-top: 10px;
+    background: #fff;
+    border-right: 1px solid var(--line);
+  }
+
+  .side i {
+    display: block;
+    width: 16px;
+    height: 4px;
+    border-radius: 99px;
+    background: #d5e2dc;
+  }
+
+  .side i:first-child {
+    width: 14px;
+    height: 14px;
+    border-radius: 5px;
+    background: var(--teal);
+  }
+
+  .board {
+    display: grid;
+    gap: 6px;
+    min-width: 0;
+    padding: 8px;
+  }
+
+  .board-a { grid-template-rows: 0.9fr 1.15fr 0.9fr; }
+
+  .board-b {
+    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.15fr);
+    grid-template-rows: 1fr;
+  }
+
+  .stack {
+    display: grid;
+    grid-template-rows: 1fr 1fr;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .board-gpt-a { grid-template-rows: 42px minmax(0, 1fr); }
+
+  .trio,
+  .tabrow {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4px;
+  }
+
+  .mini { border-radius: 6px; min-height: 0; }
+  .mini.wait { background: var(--wait); }
+
+  .table {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: 4px;
+    min-width: 0;
+  }
+
+  .tabrow span {
+    overflow: hidden;
+    padding: 3px 1px;
+    border-radius: 4px;
+    background: #fff;
+    color: var(--secondary);
+    font-size: 9px;
+    font-weight: 600;
+    line-height: 1.2;
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  .tabrow .on {
+    color: var(--teal-deep);
+    box-shadow: inset 0 -2px var(--teal);
+  }
+
+  .rows { display: grid; gap: 4px; }
+  .rows i { display: block; border-radius: 4px; background: var(--today); }
+
+  .board-gpt-b { grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.82fr); }
+
+  .timeline {
+    display: grid;
+    gap: 5px;
+    align-content: center;
+  }
+
+  .tick {
+    display: grid;
+    grid-template-columns: 10px minmax(0, 1fr);
+    gap: 4px;
+    align-items: center;
+  }
+
+  .tick b {
+    width: 7px;
+    height: 7px;
+    border: 1.5px solid var(--teal);
+    border-radius: 50%;
+    background: #fff;
+    justify-self: center;
+  }
+
+  .tick i {
+    display: block;
+    height: 14px;
+    border-radius: 5px;
+    background: var(--today);
+  }
+
+  .pendcol { display: grid; gap: 4px; }
+  .pendcol .band { justify-content: center; padding: 0 4px; font-size: 11px; }
+
+  .band {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    padding: 0 10px;
+    border-radius: 8px;
+    font-family: Anuphan, "IBM Plex Sans Thai", sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.2;
+  }
+
+  .band.wait { background: var(--wait); color: var(--wait-ink); }
+  .band.today { background: var(--today); color: var(--teal-deep); }
+  .band.past { background: var(--past); color: var(--secondary); }
+
+  .copy { min-width: 0; }
+
+  h3 {
+    margin: 0;
+    font-family: Anuphan, "IBM Plex Sans Thai", sans-serif;
+    font-size: 1.35rem;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  .layout {
+    margin: 4px 0 0;
+    color: var(--teal-deep);
+    font-weight: 600;
+  }
+
+  .layout-b { color: var(--wait-ink); }
+
+  .detail {
+    margin: 4px 0 0;
+    color: var(--body);
+    font-size: 15px;
+  }
+
+  .btn {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: auto;
+    padding: 11px 14px;
+    border-radius: 10px;
+    background: var(--teal);
+    color: white;
+    font-weight: 600;
+  }
+
+  .open:hover .btn,
+  .open:focus-visible .btn { background: var(--teal-deep); }
+
+  .path {
+    font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+    font-size: 12px;
+    font-weight: 500;
+    opacity: 0.9;
+  }
+
+  .tools {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+  }
+
+  .file {
+    min-width: 0;
+    overflow: hidden;
+    color: var(--secondary);
+    font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+    font-size: 12px;
+    text-decoration: none;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .file:hover { color: var(--teal-deep); text-decoration: underline; }
+
+  .newtab {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: white;
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  .newtab:hover {
+    border-color: var(--teal);
+    color: var(--teal-deep);
+  }
+
+  .newtab svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  footer {
+    margin-top: 28px;
+    color: var(--secondary);
+    font-size: 14px;
+  }
+
+  footer p { margin: 0; }
+
+  @media (min-width: 760px) {
+    .wrap { padding-top: 48px; }
+    .cards { grid-template-columns: 1fr 1fr; }
+  }
+
+  @media (max-width: 640px) {
+    .group-head {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .card { transition: none; }
+    .card:hover { transform: none; }
+  }
+</style>
+</head>
+<meta property="og:image" content="https://partner-bookings.apps.grok.bot/__cursor/preview.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Grok Build">
+<meta name="twitter:card" content="summary_large_image"><body>
+<a class="skip" href="#choices">ข้ามไปยังแบบทั้งสี่</a>
+<div class="wrap">
+  <header>
+    <p class="eyebrow">เพ็ทแคร์ พาร์ทเนอร์ · ข้อมูลการจอง</p>
+    <h1>Partner Bookings Redesign — พรีวิว 4 แบบ</h1>
+    <p class="lede">เปิดแต่ละแบบได้ทันที แต่ละหน้าเป็นม็อกอัปเต็มใบ ตามดีไซน์ ฟอนต์ และสคริปต์ต้นฉบับ</p>
+    <ul class="legend">
+      <li><span class="swatch wait"></span>รอตอบรับ</li>
+      <li><span class="swatch today"></span>คิววันนี้</li>
+      <li><span class="swatch past"></span>ย้อนหลัง</li>
+    </ul>
+  </header>
+
+  <main id="choices">
+    <section aria-labelledby="grok-heading">
+      <div class="group-head">
+        <h2 id="grok-heading">Grok</h2>
+        <p>สองโครงสร้างจากชุดเดียวกัน</p>
+      </div>
+      <div class="cards">
+        <article class="card">
+          <a class="open" href="./grok-option-A.html">
+            <div class="sheet" aria-hidden="true">
+              <div class="side"><i></i><i></i><i></i><i></i></div>
+              <div class="board board-a">
+                <div class="band wait">รอตอบรับ</div>
+                <div class="band today">คิววันนี้</div>
+                <div class="band past">ย้อนหลัง</div>
+              </div>
+            </div>
+            <div class="copy">
+              <h3>Grok แบบ A</h3>
+              <p class="layout">3 โซนบนลงล่าง</p>
+              <p class="detail">รอตอบรับ คิววันนี้ และย้อนหลัง เรียงต่อกันจากบนลงล่าง</p>
+            </div>
+            <span class="btn">เปิดหน้านี้ <span class="path">/grok-a</span></span>
+          </a>
+          <div class="tools">
+            <a class="file" href="./grok-option-A.html">grok-option-A.html</a>
+            <a class="newtab" href="./grok-option-A.html" target="_blank" rel="noopener noreferrer" aria-label="เปิด Grok แบบ A ในแท็บใหม่">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5h5v5"/><path d="M19 5l-9 9"/><path d="M19 13v5a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/></svg>
+            </a>
+          </div>
+        </article>
+
+        <article class="card">
+          <a class="open" href="./grok-option-B.html">
+            <div class="sheet" aria-hidden="true">
+              <div class="side"><i></i><i></i><i></i><i></i></div>
+              <div class="board board-b">
+                <div class="band wait">รอตอบรับ</div>
+                <div class="stack">
+                  <div class="band today">คิววันนี้</div>
+                  <div class="band past">ย้อนหลัง</div>
+                </div>
+              </div>
+            </div>
+            <div class="copy">
+              <h3>Grok แบบ B</h3>
+              <p class="layout layout-b">2 คอลัมน์</p>
+              <p class="detail">รอตอบรับอยู่คอลัมน์ซ้าย คิววันนี้กับย้อนหลังอยู่คอลัมน์ขวา</p>
+            </div>
+            <span class="btn">เปิดหน้านี้ <span class="path">/grok-b</span></span>
+          </a>
+          <div class="tools">
+            <a class="file" href="./grok-option-B.html">grok-option-B.html</a>
+            <a class="newtab" href="./grok-option-B.html" target="_blank" rel="noopener noreferrer" aria-label="เปิด Grok แบบ B ในแท็บใหม่">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5h5v5"/><path d="M19 5l-9 9"/><path d="M19 13v5a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/></svg>
+            </a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section aria-labelledby="gpt-heading">
+      <div class="group-head">
+        <h2 id="gpt-heading">GPT Astra</h2>
+        <p>สองโครงสร้างจากชุดเดียวกัน</p>
+      </div>
+      <div class="cards">
+        <article class="card">
+          <a class="open" href="./gpt-option-A.html">
+            <div class="sheet" aria-hidden="true">
+              <div class="side"><i></i><i></i><i></i><i></i></div>
+              <div class="board board-gpt-a">
+                <div class="trio">
+                  <div class="mini wait"></div>
+                  <div class="mini wait"></div>
+                  <div class="mini wait"></div>
+                </div>
+                <div class="table">
+                  <div class="tabrow"><span class="on">คิววันนี้</span><span>อดีต</span><span>ยกเลิก</span></div>
+                  <div class="rows"><i></i><i></i><i></i></div>
+                </div>
+              </div>
+            </div>
+            <div class="copy">
+              <h3>GPT Astra แบบ A</h3>
+              <p class="detail">การ์ดรอตอบรับแถวบน 3 คอลัมน์ + ตารางรวม 3 แท็บ</p>
+            </div>
+            <span class="btn">เปิดหน้านี้ <span class="path">/gpt-a</span></span>
+          </a>
+          <div class="tools">
+            <a class="file" href="./gpt-option-A.html">gpt-option-A.html</a>
+            <a class="newtab" href="./gpt-option-A.html" target="_blank" rel="noopener noreferrer" aria-label="เปิด GPT Astra แบบ A ในแท็บใหม่">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5h5v5"/><path d="M19 5l-9 9"/><path d="M19 13v5a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/></svg>
+            </a>
+          </div>
+        </article>
+
+        <article class="card">
+          <a class="open" href="./gpt-option-B.html">
+            <div class="sheet" aria-hidden="true">
+              <div class="side"><i></i><i></i><i></i><i></i></div>
+              <div class="board board-gpt-b">
+                <div class="timeline">
+                  <div class="tick"><b></b><i></i></div>
+                  <div class="tick"><b></b><i></i></div>
+                  <div class="tick"><b></b><i></i></div>
+                  <div class="tick"><b></b><i></i></div>
+                </div>
+                <div class="pendcol">
+                  <div class="band wait">รอตอบรับ</div>
+                  <div class="mini wait"></div>
+                  <div class="mini wait"></div>
+                </div>
+              </div>
+            </div>
+            <div class="copy">
+              <h3>GPT Astra แบบ B</h3>
+              <p class="detail">ไทม์ไลน์คิวด้านซ้าย + คอลัมน์รอตอบรับด้านขวา</p>
+            </div>
+            <span class="btn">เปิดหน้านี้ <span class="path">/gpt-b</span></span>
+          </a>
+          <div class="tools">
+            <a class="file" href="./gpt-option-B.html">gpt-option-B.html</a>
+            <a class="newtab" href="./gpt-option-B.html" target="_blank" rel="noopener noreferrer" aria-label="เปิด GPT Astra แบบ B ในแท็บใหม่">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5h5v5"/><path d="M19 5l-9 9"/><path d="M19 13v5a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/></svg>
+            </a>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>ไฟล์ต้นฉบับเปิดได้ที่ grok-option-A.html, grok-option-B.html, gpt-option-A.html และ gpt-option-B.html</p>
+  </footer>
+</div>
+</body>
+</html>
